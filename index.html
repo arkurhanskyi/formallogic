@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Тренажер з формальної логіки – Покращений</title>
+    <style>
+        :root {
+            --bg: #f3f6fc;
+            --card: #ffffff;
+            --primary: #4361ee;
+            --primary-light: #eef1ff;
+            --accent: #f4a261;
+            --success: #2a9d8f;
+            --error: #e63946;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+            --radius: 18px;
+            --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: var(--font);
+            background: linear-gradient(145deg, #f0f4ff 0%, #f8fafc 40%, #fff7ed 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--text);
+            padding: 20px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        header {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 24px 20px 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4361ee, #7209b7, #f4a261);
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+        header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #4361ee, #5e17eb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin: 12px 0 16px;
+        }
+        .tab {
+            padding: 9px 18px;
+            border-radius: 30px;
+            border: 2px solid var(--border);
+            background: var(--card);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            color: var(--text);
+            white-space: nowrap;
+            user-select: none;
+        }
+        .tab:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .tab.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .difficulty {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .diff-btn {
+            padding: 7px 18px;
+            border-radius: 20px;
+            border: 1.5px solid var(--border);
+            background: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: 0.2s;
+            color: var(--text);
+            user-select: none;
+        }
+        .diff-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            font-weight: 700;
+        }
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px 26px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+        }
+        .ex-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .ex-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+        .badge {
+            padding: 4px 14px;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .badge-easy {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .badge-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .badge-hard {
+            background: #fce7f3;
+            color: #9d174d;
+        }
+        .badge-expert {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+        .problem {
+            background: #f9fafc;
+            border-radius: 14px;
+            padding: 18px;
+            margin: 12px 0;
+            border: 1px dashed var(--border);
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+        .truth-table {
+            display: grid;
+            gap: 3px;
+            margin: 8px 0;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 8px;
+            width: fit-content;
+        }
+        .tcell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+            font-weight: 500;
+            min-width: 44px;
+            transition: 0.15s;
+            border: 1px solid transparent;
+            user-select: none;
+        }
+        .tcell.header {
+            background: #eef2ff;
+            font-weight: 700;
+            color: #1e3a8a;
+        }
+        .tcell.editable {
+            cursor: pointer;
+            color: var(--primary);
+            font-weight: 600;
+            border: 2px dashed #cbd5e1;
+        }
+        .tcell.editable:hover {
+            background: #e0e7ff;
+            border-color: var(--primary);
+        }
+        .tcell.filled {
+            color: var(--text);
+            border-style: solid;
+        }
+        .correct-flash {
+            animation: greenPulse 0.7s ease;
+        }
+        .wrong-flash {
+            animation: shake 0.5s ease;
+            background: #fee2e2 !important;
+        }
+        @keyframes greenPulse {
+            0% {
+                background: #d1fae5;
+            }
+            50% {
+                background: #6ee7b7;
+                transform: scale(1.04);
+            }
+            100% {
+                background: #d1fae5;
+            }
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            20% {
+                transform: translateX(-5px);
+            }
+            40% {
+                transform: translateX(5px);
+            }
+            60% {
+                transform: translateX(-4px);
+            }
+            80% {
+                transform: translateX(3px);
+            }
+        }
+        .kmap-grid {
+            display: grid;
+            gap: 4px;
+            margin: 8px 0;
+        }
+        .kmap-cell {
+            width: 54px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            background: #fff;
+            transition: 0.2s;
+            user-select: none;
+        }
+        .kmap-cell.val-1 {
+            background: #dbeafe;
+            border-color: #93c5fd;
+            color: #1e40af;
+        }
+        .kmap-cell.val-0 {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
+        .kmap-cell.highlighted {
+            box-shadow: 0 0 0 4px #f4a261;
+            border-color: #f4a261;
+        }
+        .input-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 12px;
+        }
+        input[type="text"],
+        select {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            font-size: 1rem;
+            font-family: 'Consolas', monospace;
+            background: #fafbfc;
+            transition: 0.2s;
+        }
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        input.correct,
+        select.correct {
+            border-color: var(--success);
+            background: #f0fdf4;
+        }
+        input.wrong,
+        select.wrong {
+            border-color: var(--error);
+            background: #fef2f2;
+        }
+        .btn {
+            padding: 11px 22px;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            white-space: nowrap;
+            user-select: none;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: #3a56d4;
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            background: #fff;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        .btn-outline:hover {
+            background: #eef1ff;
+        }
+        .btn-small {
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            border-radius: 8px;
+        }
+        .feedback {
+            padding: 12px 18px;
+            border-radius: 12px;
+            margin-top: 10px;
+            font-weight: 600;
+            display: none;
+        }
+        .feedback.success {
+            background: #d1fae5;
+            color: #065f46;
+            display: block;
+        }
+        .feedback.error {
+            background: #fee2e2;
+            color: #991b1b;
+            display: block;
+        }
+        .hint-box {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin-top: 8px;
+            color: #92400e;
+            display: none;
+        }
+        .score-bar {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .score-item {
+            background: #f1f5f9;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .streak {
+            color: #f4a261;
+        }
+        footer {
+            text-align: center;
+            padding: 12px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 8px 0;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧠 Тренажер з формальної логіки</h1>
+            <p class="subtitle">Операції • Формули • Нормальні форми • Мінімізація • Тернарна логіка • Задачі</p>
+        </header>
+        <div class="tabs" id="tabs">
+            <button class="tab active" data-topic="operations">🔢 Операції</button>
+            <button class="tab" data-topic="formulas">📝 Формули</button>
+            <button class="tab" data-topic="normalforms">📋 Норм. форми</button>
+            <button class="tab" data-topic="minimization">🔲 Мінімізація</button>
+            <button class="tab" data-topic="ternary">③ Тернарна</button>
+            <button class="tab" data-topic="puzzles">🧩 Задачі</button>
+        </div>
+        <div class="difficulty" id="difficulty">
+            <button class="diff-btn active" data-diff="1">🌱 Початковий</button>
+            <button class="diff-btn" data-diff="2">🌿 Середній</button>
+            <button class="diff-btn" data-diff="3">🌳 Просунутий</button>
+            <button class="diff-btn" data-diff="4">⭐ Нестандартний</button>
+        </div>
+        <div class="card" id="mainCard">
+            <div class="ex-header">
+                <span class="ex-title" id="exTitle">Таблиця істинності</span>
+                <span class="badge badge-easy" id="diffBadge">Початковий</span>
+            </div>
+            <div class="problem" id="problemArea"></div>
+            <div class="input-row" id="inputRow"></div>
+            <div class="feedback" id="feedback"></div>
+            <div class="hint-box" id="hintBox"></div>
+            <div style="margin-top:14px; display:flex; gap:12px; flex-wrap:wrap;">
+                <button class="btn btn-primary" id="checkBtn">✅ Перевірити</button>
+                <button class="btn btn-outline" id="newBtn">🔄 Нове завдання</button>
+                <button class="btn btn-outline btn-small" id="hintBtn">💡 Підказка</button>
+            </div>
+        </div>
+        <div class="score-bar">
+            <span class="score-item">✅ Правильно: <strong id="correctCount">0</strong></span>
+            <span class="score-item">❌ Помилок: <strong id="wrongCount">0</strong></span>
+            <span class="score-item streak">🔥 Серія: <strong id="streakCount">0</strong></span>
+            <span class="score-item">📊 Всього: <strong id="totalCount">0</strong></span>
+        </div>
+        <footer>Тренажер з формальної логіки • GitHub Pages ready</footer>
+    </div>
+    <script>
+        (function() {
+            const $ = id => document.getElementById(id);
+            const tabsEl = $('tabs'),
+                diffEl = $('difficulty');
+            const exTitle = $('exTitle'),
+                diffBadge = $('diffBadge');
+            const problemArea = $('problemArea'),
+                inputRow = $('inputRow');
+            const feedbackEl = $('feedback'),
+                hintEl = $('hintBox');
+            const checkBtn = $('checkBtn'),
+                newBtn = $('newBtn'),
+                hintBtn = $('hintBtn');
+            const correctSpan = $('correctCount'),
+                wrongSpan = $('wrongCount');
+            const streakSpan = $('streakCount'),
+                totalSpan = $('totalCount');
+
+            const state = { topic: 'operations', difficulty: 1, correct: 0, wrong: 0, streak: 0, total: 0, current: null,
+                attempted: false };
+
+            const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+            const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+            const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = rand(0, i);
+                    [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+            /* ----- Tokenizer & Parser (robust) ----- */
+            function tokenize(expr) {
+                const tokens = [];
+                let i = 0;
+                while (i < expr.length) {
+                    if (/\s/.test(expr[i])) { i++; continue; }
+                    if (expr[i] === '(') { tokens.push({ type: 'LPAREN' });
+                        i++; continue; }
+                    if (expr[i] === ')') { tokens.push({ type: 'RPAREN' });
+                        i++; continue; }
+                    if (expr[i] === '¬' || expr[i] === '!' || expr[i] === '~') { tokens.push({ type: 'NOT' });
+                        i++; continue; }
+                    if (expr[i] === '∧' || expr[i] === '&' || (expr[i] === '/' && expr[i + 1] === '\\')) {
+                        tokens.push({ type: 'AND' });
+                        i += (expr[i] === '/' ? 2 : 1);
+                        continue;
+                    }
+                    if (expr[i] === '∨' || expr[i] === '|' || (expr[i] === '\\' && expr[i + 1] === '/')) {
+                        tokens.push({ type: 'OR' });
+                        i += (expr[i] === '\\' ? 2 : 1);
+                        continue;
+                    }
+                    if (expr[i] === '→' || (expr[i] === '-' && expr[i + 1] === '>')) {
+                        tokens.push({ type: 'IMPLIES' });
+                        i += (expr[i] === '-' ? 2 : 1);
+                        continue;
+                    }
+                    if (expr[i] === '↔' || (expr[i] === '<' && expr[i + 1] === '-' && expr[i + 2] === '>')) {
+                        tokens.push({ type: 'EQUIV' });
+                        i += (expr[i] === '<' ? 3 : 1);
+                        continue;
+                    }
+                    if (expr[i] === '⊕' || expr[i] === '^') { tokens.push({ type: 'XOR' });
+                        i++; continue; }
+                    if (/[A-Da-dX-Zx-z]/.test(expr[i])) { tokens.push({ type: 'VAR', value: expr[i].toUpperCase() });
+                        i++; continue; }
+                    if (expr[i] === '0' || expr[i] === '1') { tokens.push({ type: 'CONST', value: parseInt(expr[i]) });
+                        i++; continue; }
+                    if (expr[i] === 'U' || expr[i] === '?' || expr[i] === '2') { tokens.push({ type: 'CONST', value: 2 });
+                        i++; continue; }
+                    i++;
+                }
+                tokens.push({ type: 'EOF' });
+                return tokens;
+            }
+
+            class Parser {
+                constructor(tokens, ternary = false) { this.tokens = tokens;
+                    this.pos = 0;
+                    this.ternary = ternary; }
+                peek() { return this.tokens[this.pos]; }
+                consume() { return this.tokens[this.pos++]; }
+                parse() { return this.parseEquiv(); }
+                parseEquiv() { let left = this.parseImplies(); while (this.peek().type === 'EQUIV') { this.consume();
+                        left = { op: 'EQUIV', left, right: this.parseImplies() }; } return left; }
+                parseImplies() { let left = this.parseOr(); while (this.peek().type === 'IMPLIES') { this.consume();
+                        left = { op: 'IMPLIES', left, right: this.parseOr() }; } return left; }
+                parseOr() { let left = this.parseXor(); while (this.peek().type === 'OR') { this.consume();
+                        left = { op: 'OR', left, right: this.parseXor() }; } return left; }
+                parseXor() { let left = this.parseAnd(); while (this.peek().type === 'XOR') { this.consume();
+                        left = { op: 'XOR', left, right: this.parseAnd() }; } return left; }
+                parseAnd() { let left = this.parseUnary(); while (this.peek().type === 'AND') { this.consume();
+                        left = { op: 'AND', left, right: this.parseUnary() }; } return left; }
+                parseUnary() { if (this.peek().type === 'NOT') { this.consume(); return { op: 'NOT', operand: this
+                            .parseUnary() }; } return this.parsePrimary(); }
+                parsePrimary() { const t = this.peek(); if (t.type === 'VAR') { this.consume(); return { type: 'VAR',
+                            value: t.value }; } if (t.type === 'CONST') { this.consume(); return { type: 'CONST',
+                            value: t.value }; } if (t.type === 'LPAREN') { this.consume(); const node = this
+                        .parseEquiv(); if (this.peek().type === 'RPAREN') this.consume(); return node; } return { type: 'CONST',
+                        value: 0 }; }
+            }
+
+            function evaluateNode(node, vars, ternary = false) {
+                if (node.type === 'CONST') return node.value;
+                if (node.type === 'VAR') return vars[node.value] !== undefined ? vars[node.value] : 0;
+                const left = evaluateNode(node.left, vars, ternary);
+                const right = node.right ? evaluateNode(node.right, vars, ternary) : null;
+                const op = node.op;
+                if (ternary) {
+                    const not3 = a => a === 0 ? 1 : a === 1 ? 0 : 2;
+                    const and3 = (a, b) => Math.min(a, b);
+                    const or3 = (a, b) => Math.max(a, b);
+                    const imp3 = (a, b) => a <= b ? 1 : (a === 1 && b === 0 ? 0 : (a === 2 ? Math.min(2, b) : b));
+                    const eq3 = (a, b) => a === b ? 1 : (a === 2 || b === 2 ? 2 : 0);
+                    const xor3 = (a, b) => a === 2 || b === 2 ? 2 : (a !== b ? 1 : 0);
+                    switch (op) {
+                        case 'NOT':
+                            return not3(left);
+                        case 'AND':
+                            return and3(left, right);
+                        case 'OR':
+                            return or3(left, right);
+                        case 'IMPLIES':
+                            return imp3(left, right);
+                        case 'EQUIV':
+                            return eq3(left, right);
+                        case 'XOR':
+                            return xor3(left, right);
+                    }
+                } else {
+                    switch (op) {
+                        case 'NOT':
+                            return left === 0 ? 1 : 0;
+                        case 'AND':
+                            return (left && right) ? 1 : 0;
+                        case 'OR':
+                            return (left || right) ? 1 : 0;
+                        case 'IMPLIES':
+                            return (!left || right) ? 1 : 0;
+                        case 'EQUIV':
+                            return (left === right) ? 1 : 0;
+                        case 'XOR':
+                            return (left !== right) ? 1 : 0;
+                    }
+                }
+                return 0;
+            }
+
+            function parseAndEval(expr, vars, ternary = false) {
+                try {
+                    const tokens = tokenize(expr);
+                    const parser = new Parser(tokens, ternary);
+                    const ast = parser.parse();
+                    return evaluateNode(ast, vars, ternary);
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function formulaToString(formula) {
+                try {
+                    const tokens = tokenize(formula);
+                    const parser = new Parser(tokens, false);
+                    const ast = parser.parse();
+
+                    function astStr(n) {
+                        if (!n) return '?';
+                        if (n.type === 'CONST') return String(n.value);
+                        if (n.type === 'VAR') return n.value;
+                        if (n.op === 'NOT') return '¬' + astStr(n.operand);
+                        const sym = { AND: '∧', OR: '∨', IMPLIES: '→', EQUIV: '↔', XOR: '⊕' } [n.op] || n.op;
+                        return '(' + astStr(n.left) + ' ' + sym + ' ' + astStr(n.right) + ')';
+                    }
+                    return astStr(ast);
+                } catch (e) { return formula; }
+            }
+
+            function allBooleanAssignments(vars) {
+                const n = vars.length;
+                const res = [];
+                for (let i = 0; i < (1 << n); i++) { const a = {}; for (let j = 0; j < n; j++) a[vars[j]] = (i >> (n - 1 -
+                        j)) & 1;
+                    res.push(a); }
+                return res;
+            }
+
+            function computeDNF(vars, truthFn) {
+                const assigns = allBooleanAssignments(vars);
+                const minterms = assigns.filter(a => truthFn(a) === 1).map(a => '(' + vars.map(v => (a[v] ? '' : '¬') + v)
+                    .join('∧') + ')');
+                return minterms.length ? minterms.join('∨') : '0';
+            }
+
+            function computeCNF(vars, truthFn) {
+                const assigns = allBooleanAssignments(vars);
+                const maxterms = assigns.filter(a => truthFn(a) === 0).map(a => '(' + vars.map(v => (a[v] ? '¬' : '') + v)
+                    .join('∨') + ')');
+                return maxterms.length ? maxterms.join('∧') : '1';
+            }
+
+            function minimizeKMap(vars, truthFn) {
+                const n = vars.length;
+                if (n > 3) return computeDNF(vars, truthFn);
+                const assigns = allBooleanAssignments(vars);
+                const map = {};
+                for (const a of assigns) map[vars.map(v => a[v]).join('')] = truthFn(a);
+                const ones = Object.entries(map).filter(([, v]) => v === 1).map(([k]) => k);
+                if (!ones.length) return '0';
+                if (ones.length === 1 << n) return '1';
+                const implicants = [];
+                const used = new Set();
+                for (const t of ones) {
+                    if (used.has(t)) continue;
+                    let best = t,
+                        bestCover = [t];
+                    for (const other of ones) {
+                        if (other === t) continue;
+                        const diff = [...t].filter((c, i) => c !== other[i]).length;
+                        if (diff === 1) {
+                            const merged = [...t].map((c, i) => c === other[i] ? c : '-').join('');
+                            const cover = ones.filter(o => [...merged].every((mc, i) => mc === '-' || mc === o[i]));
+                            if (cover.length > bestCover.length) { best = merged;
+                                bestCover = cover; }
+                        }
+                    }
+                    for (const c of bestCover) used.add(c);
+                    implicants.push(best);
+                }
+                return implicants.map(imp => {
+                    const terms = [];
+                    for (let i = 0; i < imp.length; i++) { if (imp[i] === '0') terms.push('¬' + vars[i]); else if (imp[
+                            i] === '1') terms.push(vars[i]); }
+                    return terms.length ? '(' + terms.join('∧') + ')' : '1';
+                }).join('∨');
+            }
+
+            /* ----- Safe formula generation (never null) ----- */
+            function safeParseEval(expr, vars, ternary = false) {
+                const res = parseAndEval(expr, vars, ternary);
+                return res !== null ? res : 0;
+            }
+
+            function generateRandomFormula(vars, depth) {
+                if (depth <= 0 || Math.random() < 0.35) return pick(vars);
+                const ops = ['AND', 'OR', 'IMPLIES', 'EQUIV', 'XOR'];
+                const op = pick(ops);
+                const left = generateRandomFormula(vars, depth - 1);
+                const right = generateRandomFormula(vars, depth - 1);
+                const sym = { AND: '∧', OR: '∨', IMPLIES: '→', EQUIV: '↔', XOR: '⊕' } [op];
+                if (Math.random() < 0.2 && depth <= 1) return '¬' + left;
+                return '(' + left + ' ' + sym + ' ' + right + ')';
+            }
+
+            function generateValidFormula(vars, maxDepth = 3) {
+                for (let attempt = 0; attempt < 20; attempt++) {
+                    const f = generateRandomFormula(vars, rand(1, maxDepth));
+                    if (parseAndEval(f, Object.fromEntries(vars.map(v => [v, 0])), false) !== null) return f;
+                }
+                return vars[0]; // fallback
+            }
+
+            /* ----- Generators for each topic & difficulty ----- */
+            function genOperations() {
+                const diff = state.difficulty;
+                const vars = diff <= 2 ? ['A', 'B'] : ['A', 'B', 'C'];
+                const ops = diff === 1 ? ['AND', 'OR', 'NOT'] :
+                    diff === 2 ? ['AND', 'OR', 'XOR', 'IMPLIES'] :
+                    ['AND', 'OR', 'XOR', 'IMPLIES', 'EQUIV', 'NOT'];
+                const op = pick(ops);
+                const sym = { AND: '∧', OR: '∨', XOR: '⊕', IMPLIES: '→', EQUIV: '↔', NOT: '¬' } [op];
+                let formula, allVars;
+                if (op === 'NOT') { allVars = [vars[0]];
+                    formula = '¬' + vars[0]; } else { allVars = [vars[0], vars[1] || vars[0]];
+                    formula = vars[0] + ' ' + sym + ' ' + (vars[1] || vars[0]); }
+                const assigns = allBooleanAssignments(allVars);
+                const results = assigns.map(a => safeParseEval(formula, a, false));
+                const sub = diff === 1 ? 'fill' : (diff === 4 && Math.random() < 0.4 ? 'choose' : 'fill');
+                if (sub === 'fill') return { type: 'ops_fill', vars: allVars, formula, display: formulaToString(formula),
+                    assigns, results };
+                else {
+                    const correctExpr = formula;
+                    const options = [correctExpr];
+                    while (options.length < 4) {
+                        const altOp = pick(ops.filter(o => o !== op));
+                        const altSym = { AND: '∧', OR: '∨', XOR: '⊕', IMPLIES: '→', EQUIV: '↔', NOT: '¬' } [altOp];
+                        let altForm;
+                        if (altOp === 'NOT') altForm = '¬' + allVars[0];
+                        else altForm = allVars[0] + ' ' + altSym + ' ' + (allVars[1] || allVars[0]);
+                        if (!options.includes(altForm)) options.push(altForm);
+                    }
+                    return { type: 'ops_choose', vars: allVars, assigns, results, options: shuffle(options), correct: 0 };
+                }
+            }
+
+            function genFormulas() {
+                const diff = state.difficulty;
+                const numVars = diff <= 2 ? 2 : 3;
+                const vars = Array.from({ length: numVars }, (_, i) => String.fromCharCode(65 + i));
+                const formula = generateValidFormula(vars, diff <= 2 ? 2 : 3);
+                const display = formulaToString(formula);
+                if (diff === 1) {
+                    const test = {};
+                    for (const v of vars) test[v] = rand(0, 1);
+                    const correct = safeParseEval(formula, test, false);
+                    return { type: 'form_eval', vars, formula, display, testAssign: test, correct };
+                } else if (diff === 4 && Math.random() < 0.5) {
+                    const allAss = allBooleanAssignments(vars);
+                    const target = pick([0, 1]);
+                    const valid = allAss.filter(a => safeParseEval(formula, a, false) === target);
+                    const correctAss = pick(valid);
+                    const wrong = shuffle(allAss.filter(a => safeParseEval(formula, a, false) !== target)).slice(0, 3);
+                    const options = shuffle([correctAss, ...wrong]);
+                    return { type: 'form_assignment', vars, formula, display, target, options, correct: 0 };
+                } else {
+                    const test = {};
+                    for (const v of vars) test[v] = rand(0, 1);
+                    const correct = safeParseEval(formula, test, false);
+                    return { type: 'form_eval', vars, formula, display, testAssign: test, correct };
+                }
+            }
+
+            function genNormalForms() {
+                const diff = state.difficulty;
+                const numVars = diff <= 2 ? 2 : 3;
+                const vars = Array.from({ length: numVars }, (_, i) => String.fromCharCode(65 + i));
+                const assigns = allBooleanAssignments(vars);
+                let truthFn;
+                do {
+                    const f = generateValidFormula(vars, diff <= 2 ? 2 : 3);
+                    truthFn = (a) => safeParseEval(f, a, false);
+                } while (assigns.every(a => truthFn(a) === 0) || assigns.every(a => truthFn(a) === 1));
+                if (diff <= 2) {
+                    const wantDNF = Math.random() < 0.5;
+                    const correct = wantDNF ? computeDNF(vars, truthFn) : computeCNF(vars, truthFn);
+                    return { type: 'nf_build', vars, wantDNF, formName: wantDNF ? 'ДДНФ' : 'ДКНФ', truthTable: assigns.map(a =>
+                            ({ ...a, res: truthFn(a) })), correct };
+                } else {
+                    const dnf = computeDNF(vars, truthFn);
+                    const cnf = computeCNF(vars, truthFn);
+                    const question = Math.random() < 0.5 ? 'Дано ДДНФ, запиши ДКНФ' : 'Дано ДКНФ, запиши ДДНФ';
+                    const given = question.includes('ДДНФ') ? dnf : cnf;
+                    const answer = question.includes('ДДНФ') ? cnf : dnf;
+                    return { type: 'nf_convert', vars, given, answer, question };
+                }
+            }
+
+            function genMinimization() {
+                const diff = state.difficulty;
+                const numVars = diff <= 2 ? 2 : 3;
+                const vars = Array.from({ length: numVars }, (_, i) => String.fromCharCode(65 + i));
+                const assigns = allBooleanAssignments(vars);
+                let truthFn;
+                do {
+                    const f = generateValidFormula(vars, diff <= 2 ? 2 : 3);
+                    truthFn = (a) => safeParseEval(f, a, false);
+                } while (assigns.every(a => truthFn(a) === 0) || assigns.every(a => truthFn(a) === 1));
+                const minimal = minimizeKMap(vars, truthFn);
+                if (diff <= 3) return { type: 'min_write', vars, truthTable: assigns.map(a => ({ ...a, res: truthFn(a) })),
+                    minimal };
+                else return { type: 'min_fill', vars, truthTable: assigns.map(a => ({ ...a, res: truthFn(a) })),
+                minimal };
+            }
+
+            function genTernary() {
+                const diff = state.difficulty;
+                const vars = diff <= 2 ? ['A', 'B'] : ['A', 'B', 'C'];
+                const ops = diff <= 2 ? ['AND', 'OR', 'NOT'] : ['AND', 'OR', 'NOT', 'IMPLIES', 'EQUIV', 'XOR'];
+                const op = pick(ops);
+                const sym = { AND: '∧', OR: '∨', NOT: '¬', IMPLIES: '→', EQUIV: '↔', XOR: '⊕' } [op];
+                let formula, allVars;
+                if (op === 'NOT') { allVars = [vars[0]];
+                    formula = '¬' + vars[0]; } else { allVars = [vars[0], vars[1] || vars[0]];
+                    formula = vars[0] + ' ' + sym + ' ' + (vars[1] || vars[0]); }
+                if (diff <= 2) {
+                    const test = {};
+                    for (const v of allVars) test[v] = pick([0, 1, 2]);
+                    const correct = safeParseEval(formula, test, true);
+                    return { type: 'ter_eval', vars: allVars, formula, display: formulaToString(formula), testAssign: test,
+                        correct };
+                } else {
+                    const allAss = (vars.length === 2 ? [
+                        [0, 0],
+                        [0, 1],
+                        [0, 2],
+                        [1, 0],
+                        [1, 1],
+                        [1, 2],
+                        [2, 0],
+                        [2, 1],
+                        [2, 2]
+                    ] : null);
+                    const assigns = allAss ? allAss.map(([a, b]) => ({ [vars[0]]: a, [vars[1]]: b })) : [];
+                    const results = assigns.map(a => safeParseEval(formula, a, true));
+                    const missing = new Set();
+                    while (missing.size < Math.min(3, assigns.length)) missing.add(rand(0, assigns.length - 1));
+                    return { type: 'ter_table', vars: allVars, formula, display: formulaToString(formula), assigns,
+                        results, missingIndices: missing };
+                }
+            }
+
+            function genPuzzle() {
+                const diff = state.difficulty;
+                const easy = [
+                    { text: 'Аліса каже: "Я завжди кажу правду". Боб каже: "Аліса бреше". Хто правдивий?',
+                        sol: 'Боб правдивий, Аліса бреше',
+                        expl: 'Якщо Аліса правдива, то Боб бреше. Якщо Аліса бреше, Боб правий.' },
+                    { text: 'Петро: "Ми з Іваном обоє брешемо". Іван мовчить. Хто є хто?',
+                        sol: 'Петро бреше, Іван каже правду',
+                        expl: 'Якщо Петро правий, виникає суперечність. Тому Петро бреше.' },
+                    { text: 'Усі коти — тварини. Деякі тварини — смугасті. Чи випливає, що деякі коти смугасті?',
+                        sol: 'Ні, недостатньо даних', expl: 'Смугасті тварини можуть не бути котами.' }
+                ];
+                const hard = [
+                    { text: 'На острові лицарів і брехунів: А каже "В — брехун", В каже "Ми обоє лицарі". Хто є хто?',
+                        sol: 'А лицар, В брехун',
+                        expl: 'Якщо В лицар, то обоє лицарі — суперечність зі словами А. Тому В брехун, А лицар.' },
+                    { text: 'Троє друзів мають тварин: кіт, пес, папуга. Анна не має кота, Богдан не має папуги, Віра має пса. Хто з котом?',
+                        sol: 'Богдан', expl: 'Віра з псом, Анна без кота → Анна з папугою, отже Богдан з котом.' },
+                    { text: 'Якщо йде дощ, земля мокра. Земля мокра. Чи означає це, що йшов дощ?', sol: 'Ні',
+                        expl: 'Це логічна помилка: з імплікації A→B та B не випливає A.' }
+                ];
+                const selected = diff <= 2 ? pick(easy) : pick(hard);
+                return { type: 'puzzle_text', ...selected };
+            }
+
+            function generateExercise() {
+                switch (state.topic) {
+                    case 'operations':
+                        return genOperations();
+                    case 'formulas':
+                        return genFormulas();
+                    case 'normalforms':
+                        return genNormalForms();
+                    case 'minimization':
+                        return genMinimization();
+                    case 'ternary':
+                        return genTernary();
+                    case 'puzzles':
+                        return genPuzzle();
+                    default:
+                        return genOperations();
+                }
+            }
+
+            /* ----- Rendering ----- */
+            function updateBadge() {
+                const labels = ['Початковий', 'Середній', 'Просунутий', 'Нестандартний'];
+                const cls = ['badge-easy', 'badge-medium', 'badge-hard', 'badge-expert'];
+                diffBadge.textContent = labels[state.difficulty - 1];
+                diffBadge.className = 'badge ' + cls[state.difficulty - 1];
+            }
+
+            function render() {
+                feedbackEl.className = 'feedback';
+                feedbackEl.style.display = 'none';
+                hintEl.style.display = 'none';
+                inputRow.innerHTML = '';
+                state.attempted = false;
+                checkBtn.disabled = false;
+                const ex = generateExercise();
+                state.current = ex;
+                updateBadge();
+                const titles = { operations: 'Таблиця істинності', formulas: 'Формули', normalforms: 'Нормальні форми',
+                    minimization: 'Мінімізація', ternary: 'Тернарна логіка', puzzles: 'Логічні задачі' };
+                exTitle.textContent = titles[state.topic] || '';
+                problemArea.innerHTML = '';
+
+                if (ex.type === 'ops_fill') renderOpsFill(ex);
+                else if (ex.type === 'ops_choose') renderOpsChoose(ex);
+                else if (ex.type === 'form_eval') renderFormEval(ex);
+                else if (ex.type === 'form_assignment') renderFormAssignment(ex);
+                else if (ex.type === 'nf_build') renderNFBuild(ex);
+                else if (ex.type === 'nf_convert') renderNFConvert(ex);
+                else if (ex.type === 'min_write') renderMinWrite(ex);
+                else if (ex.type === 'min_fill') renderMinFill(ex);
+                else if (ex.type === 'ter_eval') renderTerEval(ex);
+                else if (ex.type === 'ter_table') renderTerTable(ex);
+                else if (ex.type === 'puzzle_text') renderPuzzleText(ex);
+            }
+
+            function renderOpsFill(ex) {
+                const n = ex.vars.length + 1;
+                let html =
+                    `<div style="font-weight:600;">Вираз: <span style="color:#4361ee;">${ex.display}</span></div>`;
+                html += `<div class="truth-table" style="grid-template-columns: repeat(${n}, auto);">`;
+                for (const v of ex.vars) html += `<span class="tcell header">${v}</span>`;
+                html += `<span class="tcell header">${ex.display}</span>`;
+                for (let i = 0; i < ex.assigns.length; i++) {
+                    const a = ex.assigns[i];
+                    for (const v of ex.vars) html += `<span class="tcell">${a[v]}</span>`;
+                    html += `<span class="tcell editable" data-row="${i}">?</span>`;
+                }
+                html += `</div><p style="color:#64748b;font-size:0.8rem;">Клікай на <b>?</b> для зміни (0 ↔ 1)</p>`;
+                problemArea.innerHTML = html;
+                document.querySelectorAll('.tcell.editable').forEach(cell => {
+                    cell.addEventListener('click', function() {
+                        if (state.attempted) return;
+                        const val = this.textContent.trim();
+                        if (val === '?') { this.textContent = '1';
+                            this.classList.add('filled'); } else if (val === '1') { this.textContent =
+                            '0'; } else { this.textContent = '?';
+                            this.classList.remove('filled'); }
+                    });
+                });
+            }
+
+            function renderOpsChoose(ex) {
+                const n = ex.vars.length + 1;
+                let html = `<div><b>Обери правильний вираз для таблиці:</b></div>`;
+                html += `<div class="truth-table" style="grid-template-columns: repeat(${n}, auto);">`;
+                for (const v of ex.vars) html += `<span class="tcell header">${v}</span>`;
+                html += `<span class="tcell header">f</span>`;
+                for (let i = 0; i < ex.assigns.length; i++) {
+                    const a = ex.assigns[i];
+                    for (const v of ex.vars) html += `<span class="tcell">${a[v]}</span>`;
+                    html += `<span class="tcell">${ex.results[i]}</span>`;
+                }
+                html += `</div><div class="options">`;
+                ex.options.forEach((opt, idx) => { html +=
+                        `<label class="option"><input type="radio" name="opsChoice" value="${idx}"> ${formulaToString(opt)}</label>`; });
+                html += `</div>`;
+                problemArea.innerHTML = html;
+            }
+
+            function renderFormEval(ex) {
+                problemArea.innerHTML = `<div><b>Формула:</b> <span style="color:#4361ee;">${ex.display}</span></div>
+            <div>Значення: ${ex.vars.map(v => `<b>${v}</b> = ${ex.testAssign[v]}`).join(', ')}</div>
+            <p>Обчисли (0 або 1):</p>`;
+                inputRow.innerHTML = '<input type="text" id="answer" placeholder="0 або 1" maxlength="1">';
+            }
+
+            function renderFormAssignment(ex) {
+                problemArea.innerHTML = `<div><b>Формула:</b> <span style="color:#4361ee;">${ex.display}</span></div>
+            <p>Який набір значень дає результат <b>${ex.target}</b>?</p>`;
+                let html = '<div class="options">';
+                ex.options.forEach((opt, idx) => {
+                    const str = ex.vars.map(v => `${v}=${opt[v]}`).join(', ');
+                    html +=
+                        `<label class="option"><input type="radio" name="assChoice" value="${idx}"> ${str}</label>`;
+                });
+                html += '</div>';
+                inputRow.innerHTML = html;
+            }
+
+            function renderNFBuild(ex) {
+                const n = ex.vars.length + 1;
+                let html = `<div><b>Побудуй ${ex.formName}</b> для таблиці:</div>`;
+                html += `<div class="truth-table" style="grid-template-columns: repeat(${n}, auto);">`;
+                for (const v of ex.vars) html += `<span class="tcell header">${v}</span>`;
+                html += `<span class="tcell header">f</span>`;
+                for (const row of ex.truthTable) {
+                    for (const v of ex.vars) html += `<span class="tcell">${row[v]}</span>`;
+                    html += `<span class="tcell" style="font-weight:700;color:#4361ee;">${row.res}</span>`;
+                }
+                html +=
+                    `</div><p style="font-size:0.8rem;">Використовуй A,B,C, ¬, ∧, ∨, дужки. Наприклад: (A∧B)∨(¬A∧¬B)</p>`;
+                problemArea.innerHTML = html;
+                inputRow.innerHTML = `<input type="text" id="answer" placeholder="Вираз для ${ex.formName}">`;
+            }
+
+            function renderNFConvert(ex) {
+                problemArea.innerHTML = `<div><b>${ex.question}</b></div><div style="margin:10px 0;">${ex.given}</div>`;
+                inputRow.innerHTML = '<input type="text" id="answer" placeholder="Твій вираз">';
+            }
+
+            function renderMinWrite(ex) {
+                const vars = ex.vars;
+                let html = `<div><b>Мінімізуй функцію:</b></div><div style="margin:6px 0;">Таблиця: `;
+                html += ex.truthTable.map(r => '(' + vars.map(v => r[v]).join('') + ')→' + r.res).join(', ');
+                html += `</div>`;
+                if (vars.length === 2) {
+                    html +=
+                        `<div class="kmap-grid" style="grid-template-columns:50px 54px 54px;"><span></span><span class="kmap-cell" style="background:#f1f5f9;">B=0</span><span class="kmap-cell" style="background:#f1f5f9;">B=1</span>`;
+                    const rows = [
+                        ['00', '01'],
+                        ['10', '11']
+                    ];
+                    const labels = ['A=0', 'A=1'];
+                    for (let r = 0; r < 2; r++) {
+                        html +=
+                        `<span style="font-size:0.7rem;display:flex;align-items:center;">${labels[r]}</span>`;
+                        for (const k of rows[r]) {
+                            const val = ex.truthTable.find(t => vars.map(v => t[v]).join('') === k)?.res ?? 0;
+                            html += `<span class="kmap-cell val-${val}">${val}</span>`;
+                        }
+                    }
+                    html += `</div>`;
+                } else if (vars.length === 3) {
+                    html +=
+                        `<div class="kmap-grid" style="grid-template-columns:60px 54px 54px 54px 54px;"><span></span><span class="kmap-cell" style="font-size:0.7rem;">BC=00</span><span class="kmap-cell" style="font-size:0.7rem;">01</span><span class="kmap-cell" style="font-size:0.7rem;">11</span><span class="kmap-cell" style="font-size:0.7rem;">10</span>`;
+                    const rows = [
+                        ['000', '001', '011', '010'],
+                        ['100', '101', '111', '110']
+                    ];
+                    const labels = ['A=0', 'A=1'];
+                    for (let r = 0; r < 2; r++) {
+                        html += `<span style="font-size:0.7rem;">${labels[r]}</span>`;
+                        for (const k of rows[r]) {
+                            const val = ex.truthTable.find(t => vars.map(v => t[v]).join('') === k)?.res ?? 0;
+                            html += `<span class="kmap-cell val-${val}">${val}</span>`;
+                        }
+                    }
+                    html += `</div>`;
+                }
+                html += `<p style="font-size:0.8rem;">Мінімальна ДДНФ (через ∧, ∨, ¬):</p>`;
+                problemArea.innerHTML = html;
+                inputRow.innerHTML = '<input type="text" id="answer" placeholder="Мінімальний вираз">';
+            }
+
+            function renderMinFill(ex) {
+                const vars = ex.vars;
+                let html = `<div><b>Заповни карту Карно для функції:</b></div><div style="margin:6px 0;">Таблиця: `;
+                html += ex.truthTable.map(r => '(' + vars.map(v => r[v]).join('') + ')→' + r.res).join(', ');
+                html += `</div><p style="font-size:0.8rem;">Клікай на клітинки (0↔1)</p>`;
+                if (vars.length === 2) {
+                    html +=
+                        `<div class="kmap-grid" id="kmapGrid" style="grid-template-columns:50px 54px 54px;"><span></span><span class="kmap-cell" style="background:#f1f5f9;">B=0</span><span class="kmap-cell" style="background:#f1f5f9;">B=1</span>`;
+                    const rows = [
+                        ['00', '01'],
+                        ['10', '11']
+                    ];
+                    const labels = ['A=0', 'A=1'];
+                    for (let r = 0; r < 2; r++) {
+                        html +=
+                        `<span style="font-size:0.7rem;display:flex;align-items:center;">${labels[r]}</span>`;
+                        for (const k of rows[r]) {
+                            html += `<span class="kmap-cell val-0 editable-kmap" data-key="${k}">0</span>`;
+                        }
+                    }
+                    html += `</div>`;
+                } else if (vars.length === 3) {
+                    html +=
+                        `<div class="kmap-grid" id="kmapGrid" style="grid-template-columns:60px 54px 54px 54px 54px;"><span></span><span class="kmap-cell" style="font-size:0.7rem;">BC=00</span><span class="kmap-cell" style="font-size:0.7rem;">01</span><span class="kmap-cell" style="font-size:0.7rem;">11</span><span class="kmap-cell" style="font-size:0.7rem;">10</span>`;
+                    const rows = [
+                        ['000', '001', '011', '010'],
+                        ['100', '101', '111', '110']
+                    ];
+                    const labels = ['A=0', 'A=1'];
+                    for (let r = 0; r < 2; r++) {
+                        html += `<span style="font-size:0.7rem;">${labels[r]}</span>`;
+                        for (const k of rows[r]) {
+                            html += `<span class="kmap-cell val-0 editable-kmap" data-key="${k}">0</span>`;
+                        }
+                    }
+                    html += `</div>`;
+                }
+                problemArea.innerHTML = html;
+                document.querySelectorAll('.editable-kmap').forEach(cell => {
+                    cell.addEventListener('click', () => {
+                        if (state.attempted) return;
+                        const cur = cell.textContent.trim();
+                        if (cur === '0') { cell.textContent = '1';
+                            cell.className = 'kmap-cell val-1 editable-kmap'; } else { cell
+                                .textContent = '0';
+                            cell.className = 'kmap-cell val-0 editable-kmap'; }
+                    });
+                });
+            }
+
+            function renderTerEval(ex) {
+                const labels = { 0: '0 (хиба)', 1: '1 (істина)', 2: 'U (невід.)' };
+                problemArea.innerHTML =
+                    `<div><b>Тернарний вираз:</b> <span style="color:#4361ee;">${ex.display}</span></div>
+            <div>Значення: ${ex.vars.map(v => `<b>${v}</b> = ${labels[ex.testAssign[v]]}`).join(', ')}</div>
+            <p>Введи 0, 1 або U:</p>`;
+                inputRow.innerHTML = '<input type="text" id="answer" placeholder="0, 1 або U" maxlength="1">';
+            }
+
+            function renderTerTable(ex) {
+                const labels = { 0: '0', 1: '1', 2: 'U' };
+                const n = ex.vars.length + 1;
+                let html =
+                    `<div><b>Заповни тернарну таблицю:</b> <span style="color:#4361ee;">${ex.display}</span></div>`;
+                html += `<div class="truth-table" style="grid-template-columns: repeat(${n}, auto);">`;
+                for (const v of ex.vars) html += `<span class="tcell header">${v}</span>`;
+                html += `<span class="tcell header">f</span>`;
+                for (let i = 0; i < ex.assigns.length; i++) {
+                    const a = ex.assigns[i];
+                    for (const v of ex.vars) html += `<span class="tcell">${labels[a[v]]}</span>`;
+                    if (ex.missingIndices.has(i)) {
+                        html += `<span class="tcell editable" data-row="${i}">?</span>`;
+                    } else {
+                        html += `<span class="tcell">${labels[ex.results[i]]}</span>`;
+                    }
+                }
+                html += `</div><p style="color:#64748b;font-size:0.8rem;">Клікай на <b>?</b> (0 → 1 → U → 0)</p>`;
+                problemArea.innerHTML = html;
+                document.querySelectorAll('.tcell.editable').forEach(cell => {
+                    cell.addEventListener('click', function() {
+                        if (state.attempted) return;
+                        const cur = this.textContent.trim();
+                        if (cur === '?') { this.textContent = '1';
+                            this.classList.add('filled'); } else if (cur === '1') { this
+                            .textContent = 'U'; } else if (cur === 'U') { this.textContent = '0'; } else { this
+                            .textContent = '?';
+                            this.classList.remove('filled'); }
+                    });
+                });
+            }
+
+            function renderPuzzleText(ex) {
+                problemArea.innerHTML = `<div style="white-space:pre-wrap;">${ex.text}</div>`;
+                inputRow.innerHTML = '<input type="text" id="answer" placeholder="Твоя відповідь">';
+            }
+
+            /* ----- Answer checking ----- */
+            function check() {
+                if (state.attempted || !state.current) return;
+                state.attempted = true;
+                checkBtn.disabled = true;
+                const ex = state.current;
+                let correct = false,
+                    msg = '';
+
+                if (ex.type === 'ops_fill') {
+                    const cells = document.querySelectorAll('.tcell.editable');
+                    let allOk = true;
+                    cells.forEach((c, i) => {
+                        const user = c.textContent.trim();
+                        const real = String(ex.results[i]);
+                        if (user === real) { c.classList.add('correct-flash');
+                            c.style.background = '#d1fae5'; } else { c.classList.add('wrong-flash');
+                            c.textContent = real;
+                            c.style.background = '#fee2e2';
+                            allOk = false; }
+                    });
+                    correct = allOk;
+                    msg = correct ? '✅ Правильно!' : '❌ Помилки виправлено.';
+                } else if (ex.type === 'ops_choose') {
+                    const sel = document.querySelector('input[name="opsChoice"]:checked');
+                    if (sel && parseInt(sel.value) === ex.correct) { correct = true;
+                        msg = '✅ Правильний вираз!'; } else msg = '❌ Неправильно.';
+                } else if (ex.type === 'form_eval' || ex.type === 'ter_eval') {
+                    const input = document.getElementById('answer');
+                    const val = input?.value.trim().toUpperCase();
+                    const real = ex.type === 'ter_eval' ? { 0: '0', 1: '1', 2: 'U' } [ex.correct] : String(ex.correct);
+                    if (val === real || (ex.type === 'ter_eval' && val === 'U' && real === 'U')) { correct = true;
+                        input.classList.add('correct');
+                        msg = '✅ Правильно!'; } else { input.classList.add('wrong');
+                        input.value = real;
+                        msg = `❌ Правильна відповідь: ${real}`; }
+                } else if (ex.type === 'form_assignment') {
+                    const sel = document.querySelector('input[name="assChoice"]:checked');
+                    if (sel && parseInt(sel.value) === ex.correct) { correct = true;
+                        msg = '✅ Правильний набір!'; } else msg = '❌ Неправильно.';
+                } else if (ex.type === 'nf_build' || ex.type === 'min_write') {
+                    const input = document.getElementById('answer');
+                    const user = input?.value.trim();
+                    const vars = ex.vars;
+                    const assigns = allBooleanAssignments(vars);
+                    let ok = true;
+                    for (const a of assigns) {
+                        const u = safeParseEval(user, a, false);
+                        const r = ex.truthTable.find(t => vars.every(v => t[v] === a[v]))?.res;
+                        if (u !== r) { ok = false; break; }
+                    }
+                    if (ok && user.length > 0) { correct = true;
+                        input.classList.add('correct');
+                        msg = '✅ Еквівалентний вираз!'; } else { input.classList.add('wrong');
+                        input.value = ex.type === 'min_write' ? ex.minimal : ex.correct;
+                        msg = `❌ Правильний вираз: ${ex.type==='min_write'?ex.minimal:ex.correct}`; }
+                } else if (ex.type === 'nf_convert') {
+                    const input = document.getElementById('answer');
+                    const user = input?.value.trim();
+                    const vars = ex.vars;
+                    const assigns = allBooleanAssignments(vars);
+                    let ok = true;
+                    for (const a of assigns) {
+                        if (safeParseEval(user, a, false) !== safeParseEval(ex.answer, a, false)) { ok = false; break; }
+                    }
+                    if (ok && user.length > 0) { correct = true;
+                        input.classList.add('correct');
+                        msg = '✅ Правильно!'; } else { input.classList.add('wrong');
+                        input.value = ex.answer;
+                        msg = `❌ Правильний вираз: ${ex.answer}`; }
+                } else if (ex.type === 'min_fill') {
+                    const cells = document.querySelectorAll('.editable-kmap');
+                    let allOk = true;
+                    cells.forEach(cell => {
+                        const key = cell.dataset.key;
+                        const userVal = parseInt(cell.textContent);
+                        const realVal = ex.truthTable.find(t => ex.vars.map(v => t[v]).join('') === key)?.res ??
+                        0;
+                        if (userVal !== realVal) { allOk = false;
+                            cell.style.background = '#fee2e2'; } else cell.style.background = '#d1fae5';
+                    });
+                    correct = allOk;
+                    msg = correct ? '✅ Карта заповнена правильно!' : '❌ Є помилки.';
+                } else if (ex.type === 'ter_table') {
+                    const cells = document.querySelectorAll('.tcell.editable');
+                    let allOk = true;
+                    cells.forEach(cell => {
+                        const row = parseInt(cell.dataset.row);
+                        const userVal = cell.textContent.trim();
+                        const realVal = { 0: '0', 1: '1', 2: 'U' } [ex.results[row]];
+                        if (userVal !== realVal) { allOk = false;
+                            cell.style.background = '#fee2e2';
+                            cell.textContent = realVal; } else cell.style.background = '#d1fae5';
+                    });
+                    correct = allOk;
+                    msg = correct ? '✅ Таблиця правильна!' : '❌ Помилки виправлені.';
+                } else if (ex.type === 'puzzle_text') {
+                    const input = document.getElementById('answer');
+                    const user = input?.value.trim().toLowerCase();
+                    if (user.includes(ex.sol.toLowerCase()) || ex.sol.toLowerCase().includes(user)) { correct =
+                            true;
+                        input.classList.add('correct');
+                        msg = '✅ Правильно!'; } else { input.classList.add('wrong');
+                        msg = `❌ Відповідь: ${ex.sol}`; }
+                }
+
+                feedbackEl.className = 'feedback ' + (correct ? 'success' : 'error');
+                feedbackEl.textContent = msg + (ex.expl ? ' ' + ex.expl : '');
+                feedbackEl.style.display = 'block';
+                state.total++;
+                if (correct) { state.correct++;
+                    state.streak++; } else { state.wrong++;
+                    state.streak = 0; }
+                updateScore();
+            }
+
+            function updateScore() {
+                correctSpan.textContent = state.correct;
+                wrongSpan.textContent = state.wrong;
+                streakSpan.textContent = state.streak;
+                totalSpan.textContent = state.total;
+            }
+
+            function showHint() {
+                if (!state.current) return;
+                const hints = { operations: 'Заповни клітинки: 0 — хиба, 1 — істина.', formulas: 'Підстав значення змінних.',
+                    normalforms: 'Використовуй рядки таблиці.', minimization: 'Згрупуй сусідні одиниці.',
+                    ternary: '0=хиба, 1=істина, U=невідомо.', puzzles: 'Шукай суперечності.' };
+                hintEl.textContent = '💡 ' + (hints[state.topic] || '');
+                hintEl.style.display = 'block';
+            }
+
+            tabsEl.addEventListener('click', e => {
+                const tab = e.target.closest('.tab');
+                if (!tab) return;
+                tabsEl.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                state.topic = tab.dataset.topic;
+                state.streak = 0;
+                updateScore();
+                render();
+            });
+            diffEl.addEventListener('click', e => {
+                const btn = e.target.closest('.diff-btn');
+                if (!btn) return;
+                diffEl.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.difficulty = parseInt(btn.dataset.diff);
+                state.streak = 0;
+                updateScore();
+                render();
+            });
+            checkBtn.addEventListener('click', check);
+            newBtn.addEventListener('click', render);
+            hintBtn.addEventListener('click', showHint);
+            document.addEventListener('keydown', e => { if (e.key === 'Enter' && !state.attempted) { e.preventDefault();
+                    check(); } });
+            render();
+        })();
+    </script>
+</body>
+</html>
